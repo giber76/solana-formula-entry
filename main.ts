@@ -14,4 +14,14 @@ const path = `${outDir}/entry.txt`;
 writeFileSync(path, formula, "utf8");
 const back = readFileSync(path, "utf8");
 if (back !== formula) throw new Error("entry.txt does not match the formula");
-console.log(`wrote ${path} (${formula.length} characters)`);
+
+// Structural self-check: the formula is a 5-step loop (PULL, SCORE, ACT,
+// LOG, FAIL SAFE). A future edit that drops a step must fail loudly here
+// instead of submitting a truncated formula.
+const steps = ["1 PULL:", "2 SCORE:", "3 ACT:", "4 LOG:", "5 FAIL SAFE:"];
+for (const step of steps) {
+  if (!formula.includes(step)) {
+    throw new Error(`formula is missing its ${step} step`);
+  }
+}
+console.log(`wrote ${path} (${formula.length} characters, ${steps.length} steps)`);
